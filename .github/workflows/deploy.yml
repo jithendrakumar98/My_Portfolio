@@ -63,11 +63,35 @@ jobs:
           EOF
 
           chmod 600 "$HOME/.oci/config"
-
-      - name: Upload build to OCI Object Storage
+      - name: Upload build to OCI with correct MIME types
         run: |
-          oci os object bulk-upload \
-            --namespace axlv8g8dx0i2 \
-            --bucket-name my-portfolio-static \
-            --src-dir dist \
-            --overwrite
+          python - <<'PY'
+          import mimetypes
+          import subprocess
+          from pathlib import Path
+
+          mimetypes.add_type("text/html", ".html")
+          mimetypes.add_type("text/css", ".css")
+          mimetypes.add_type("text/javascript", ".js")
+          mimetypes.add_type("image/svg+xml", ".svg")
+
+          for file in sorted(Path("dist").rglob("*")):
+              if not file.is_file():
+                  continue
+
+              object_name = file.relative_to("dist").as_posix()
+              content_type = mimetypes.guess_type(str(file))[0] or "application/octet-stream"
+
+              subprocess.run([
+                  "oci", "os", "object", "put",
+                  "--namespace", "axlv8g8dx0i2",
+                  "--bucket-name", "my-portfolio-static",
+                  "--name", object_name,
+                  "--file", str(file),
+                  "--content-type", content_type,
+                  "--force"
+              ], check=True)
+
+              print(f"Uploaded {object_name} [{content_type}]")
+          PY
+
