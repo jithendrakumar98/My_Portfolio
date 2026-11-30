@@ -121,7 +121,7 @@ function App() {
             <div className="hero-actions"><a className="button button-primary" href="#experience">Read my experience <ArrowDownRight size={16} /></a><a className="button button-secondary" href="#contact">Start a conversation <ArrowUpRight size={16} /></a></div>
           </div>
           <figure className="portrait">
-            <img src="/images/profile.webp" alt="Jithendra Kumar" fetchPriority="high" />
+            <img src={`${import.meta.env.BASE_URL}images/profile.webp`} alt="Profile" fetchPriority="high" />
             <figcaption><span>Jithendra Kumar</span><span>Cybersecurity engineer</span></figcaption>
           </figure>
         </div>
